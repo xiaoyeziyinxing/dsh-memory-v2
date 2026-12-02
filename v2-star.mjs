@@ -1,0 +1,41 @@
+// v2-star.mjs — dsh-memory-v2 专属星图：数据快照 + 页面渲染
+// 关键层只给条数、内容替换为占位，绝不进星图。
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+
+const __dir = dirname(fileURLToPath(import.meta.url))
+function template() {
+  return readFileSync(join(__dir, 'v2-star.template.html'), 'utf8')
+}
+
+export function buildV2Payload({ dir = '', mem = null } = {}) {
+  const layers = {}, counts = {}
+  for (const dom of ['emotional', 'work']) {
+    layers[dom] = {}; counts[dom] = {}
+    for (const tier of ['shallow', 'surface', 'deep', 'short', 'long', 'key']) {
+      const rows = (mem && mem.list) ? mem.list(dom, tier, 5000) : []
+      counts[dom][tier] = rows.length
+      if (tier === 'key') {
+        layers[dom][tier] = rows.map((r) => ({
+          id: r.id, createdAt: r.createdAt, importance: r.importance,
+          text: '（加密保存 · 用时才取 · 内容不进星图）', encrypted: true,
+        }))
+      } else {
+        layers[dom][tier] = rows.map((r) => ({
+          id: r.id, text: r.text, createdAt: r.createdAt,
+          mood: r.mood || '', importance: r.importance,
+          keywords: r.keywords || [], source: r.source || '',
+        }))
+      }
+    }
+  }
+  const mood = (mem && mem.recentMoods) ? mem.recentMoods(500) : []
+  return { generated: new Date().toLocaleString('zh-CN'), dir: String(dir || ''), layers, counts, mood }
+}
+
+export function renderV2Html(payload, dirEsc = '') {
+  const data = JSON.stringify(payload).replace(/</g, '\\u003c')
+  return template().replace('__DATA__', () => data)
+                   .replace('__DIR__', () => String(dirEsc || '').replace(/\\/g, '\\\\'))
+}

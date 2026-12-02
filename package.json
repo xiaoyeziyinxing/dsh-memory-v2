@@ -1,0 +1,57 @@
+{
+  "name": "dsh-memory-v2",
+  "version": "2.0.0",
+  "description": "dsh-memory-tiers 的克隆改造版：情感/工作两领域 × 六层记忆 + 心境层 + DPAPI 加密关键层 + 关键词分层检索工作流。老引擎文件保留作底座参考。",
+  "type": "module",
+  "main": "v2-index.mjs",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "memory",
+    "context",
+    "emotion",
+    "v2"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ],
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "exports": {
+    ".": "./v2-index.mjs",
+    "./v2": "./v2.mjs",
+    "./legacy": "./index.mjs",
+    "./package.json": "./package.json",
+    "./client": "./client.mjs"
+  },
+  "files": [
+    "v2.mjs",
+    "v2-index.mjs",
+    "index.mjs",
+    "memory.mjs",
+    "llm.mjs",
+    "settings.mjs",
+    "client.mjs",
+    "star.mjs",
+    "cordis.patch.yml",
+    "README.md",
+    "V2-DESIGN.md",
+    "v2-star-route.mjs",
+    "v2-star.mjs",
+    "v2-star.template.html"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}
